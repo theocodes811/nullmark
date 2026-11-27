@@ -213,9 +213,11 @@ export function SanitizerView({
     >
       {/* Drag-and-drop overlay */}
       {dragging && (
-        <div className="absolute inset-0 z-30 border-2 border-dashed border-[var(--nm-accent)] bg-[var(--nm-bg-canvas)]/90 rounded-md flex flex-col items-center justify-center gap-2 pointer-events-none">
-          <Upload size={26} className="text-[var(--nm-accent)]" />
-          <p className="text-sm font-medium">Drop .TXT or .CSV file to process locally</p>
+        <div className="absolute inset-0 z-30 border-2 border-dashed border-[var(--nm-accent)] bg-[var(--nm-bg-canvas)]/90 backdrop-blur-sm rounded-xl flex flex-col items-center justify-center gap-2 pointer-events-none">
+          <div className="w-12 h-12 rounded-xl bg-[var(--nm-accent-soft)] border border-[var(--nm-accent)]/30 flex items-center justify-center text-[var(--nm-accent)]">
+            <Upload size={22} />
+          </div>
+          <p className="text-sm font-semibold">Drop .TXT or .CSV file to process locally</p>
           <p className="text-xs text-[var(--nm-fg-muted)]">
             Files are read in memory and never uploaded.
           </p>
@@ -223,7 +225,7 @@ export function SanitizerView({
       )}
 
       {/* Primary action & mode toolbar */}
-      <div className="border border-[var(--nm-border)] bg-[var(--nm-bg-surface)] rounded-md p-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="nm-card p-3 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
         <div className="flex flex-wrap items-center gap-1.5">
           <input
             ref={fileInputRef}
@@ -237,7 +239,7 @@ export function SanitizerView({
           <button
             type="button"
             onClick={loadSampleText}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[var(--nm-accent)] text-[var(--nm-accent-fg)] text-xs font-medium cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--nm-accent)] hover:brightness-110 text-[var(--nm-accent-fg)] text-xs font-semibold shadow-sm shadow-[var(--nm-accent-glow)] cursor-pointer transition-all"
           >
             <Sparkles size={13} aria-hidden="true" />
             LOAD SAMPLE DATA
@@ -246,7 +248,7 @@ export function SanitizerView({
           <button
             type="button"
             onClick={loadSampleCsv}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs font-medium cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs font-medium cursor-pointer transition-colors"
           >
             <FileSpreadsheet size={13} aria-hidden="true" />
             LOAD SAMPLE CSV
@@ -255,7 +257,7 @@ export function SanitizerView({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs cursor-pointer transition-colors"
           >
             <Upload size={13} aria-hidden="true" />
             Upload
@@ -268,7 +270,7 @@ export function SanitizerView({
                 setEditorMode(editorMode === 'edit' && detection ? 'review' : 'edit')
               }
               disabled={editorMode === 'edit' && !detection}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs cursor-pointer transition-colors"
             >
               {editorMode === 'review' ? (
                 <>
@@ -289,7 +291,7 @@ export function SanitizerView({
               scanStatus === 'scanning' ||
               (documentFormat === 'text' ? !inputText.trim() : false)
             }
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[var(--nm-accent)]/50 bg-[var(--nm-accent-soft)] text-[var(--nm-accent)] text-xs font-medium disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--nm-accent)]/40 bg-[var(--nm-accent-soft)] hover:bg-[var(--nm-accent)]/20 text-[var(--nm-accent)] text-xs font-medium disabled:opacity-40 cursor-pointer transition-colors"
           >
             {detection || csvScan ? <RefreshCw size={13} /> : <Play size={13} />}
             {detection || csvScan ? 'Re-scan' : 'Scan'}
@@ -299,7 +301,7 @@ export function SanitizerView({
             type="button"
             onClick={clearDocument}
             disabled={!inputText && !csvScan}
-            className="inline-flex items-center gap-1 px-2 py-1.5 rounded border border-[var(--nm-border)] hover:bg-[var(--nm-bg-hover)] text-xs text-[var(--nm-fg-muted)] disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] hover:bg-[var(--nm-danger-soft)] hover:border-[var(--nm-danger)]/40 hover:text-[var(--nm-danger)] text-xs text-[var(--nm-fg-muted)] disabled:opacity-40 cursor-pointer transition-colors"
           >
             <Trash2 size={13} />
             Clear
@@ -311,7 +313,7 @@ export function SanitizerView({
           <div
             role="radiogroup"
             aria-label="Redaction mode"
-            className="inline-flex rounded border border-[var(--nm-border)] bg-[var(--nm-bg-canvas)] p-0.5 text-xs"
+            className="inline-flex rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-canvas)] p-0.5 text-xs"
           >
             {MODE_OPTIONS.map((opt) => (
               <button
@@ -320,9 +322,9 @@ export function SanitizerView({
                 role="radio"
                 aria-checked={mode === opt.id}
                 onClick={() => setMode(opt.id)}
-                className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors ${
+                className={`px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer transition-all ${
                   mode === opt.id
-                    ? 'bg-[var(--nm-accent)] text-[var(--nm-accent-fg)]'
+                    ? 'bg-[var(--nm-accent)] text-[var(--nm-accent-fg)] shadow-sm'
                     : 'text-[var(--nm-fg-muted)] hover:text-[var(--nm-fg)]'
                 }`}
               >
@@ -335,7 +337,7 @@ export function SanitizerView({
             type="button"
             onClick={() => setAiFirewallOpen(true)}
             title="AI Prompt Firewall, Live Round-Trip Re-Hydrator, and Encrypted .nullmark Vault"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[var(--nm-accent)]/50 bg-[var(--nm-accent-soft)] text-[var(--nm-accent)] text-xs font-medium cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-insight)]/40 bg-[var(--nm-insight-soft)] hover:bg-[var(--nm-insight)]/20 text-[var(--nm-insight)] text-xs font-medium cursor-pointer transition-colors"
           >
             <Bot size={13} />
             AI Firewall
@@ -345,7 +347,7 @@ export function SanitizerView({
             type="button"
             onClick={() => setReidentifyOpen(true)}
             title="Restore placeholders from in-memory session mapping"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs cursor-pointer transition-colors"
           >
             <KeyRound size={13} />
             Re-identify
@@ -355,7 +357,7 @@ export function SanitizerView({
             type="button"
             onClick={onCopySanitized}
             disabled={!hasSanitizedOutput}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs font-medium cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs font-medium cursor-pointer transition-colors"
           >
             <Copy size={13} />
             Copy sanitized
@@ -365,7 +367,7 @@ export function SanitizerView({
             type="button"
             onClick={handleDownload}
             disabled={!hasSanitizedOutput}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs font-medium cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs font-medium cursor-pointer transition-colors"
           >
             <Download size={13} />
             Download {documentFormat === 'csv' ? 'CSV' : 'TXT'}
@@ -375,7 +377,7 @@ export function SanitizerView({
             type="button"
             onClick={() => setEditorExpanded(!editorExpanded)}
             aria-label={editorExpanded ? 'Exit expanded workspace' : 'Expand workspace'}
-            className="p-1.5 rounded border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg-muted)] cursor-pointer"
+            className="p-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg-muted)] hover:text-[var(--nm-fg)] cursor-pointer transition-colors"
           >
             {editorExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
@@ -398,8 +400,8 @@ export function SanitizerView({
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggleVisualFilter(type)}
-                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[11px] cursor-pointer transition-opacity ${
-                  active ? 'opacity-100' : 'opacity-45'
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer transition-all ${
+                  active ? 'opacity-100 shadow-xs' : 'opacity-45 hover:opacity-75'
                 }`}
                 style={{
                   backgroundColor: active ? meta.bgTint : 'var(--nm-bg-surface)',
@@ -415,7 +417,7 @@ export function SanitizerView({
           })}
         </div>
 
-        <div className="text-[11px] font-mono-code tabular-nums text-[var(--nm-fg-muted)]">
+        <div className="px-2.5 py-1 rounded-full bg-[var(--nm-bg-surface)] border border-[var(--nm-border)] text-[11px] font-mono-code tabular-nums text-[var(--nm-fg-muted)]">
           Total: {summary.totalEntities} · Unique: {summary.uniqueEntities} · Rejected:{' '}
           {summary.rejectedCount}
         </div>
@@ -425,7 +427,7 @@ export function SanitizerView({
       {scanError && (
         <div
           role="alert"
-          className="px-3 py-2 rounded border border-[var(--nm-danger)] bg-[var(--nm-danger-soft)] text-xs text-[var(--nm-danger)]"
+          className="px-3.5 py-2.5 rounded-xl border border-[var(--nm-danger)]/50 bg-[var(--nm-danger-soft)] text-xs text-[var(--nm-danger)]"
         >
           {scanError}
         </div>
@@ -454,9 +456,9 @@ export function SanitizerView({
           sweepCounter={sweepCounter}
         />
       ) : (
-        <div className="flex-1 flex flex-col border border-[var(--nm-border)] rounded-md bg-[var(--nm-bg-surface)] overflow-hidden min-h-[300px]">
-          <div className="px-3 py-2 border-b border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] flex items-center justify-between text-[11px] text-[var(--nm-fg-muted)]">
-            <span>Source Input (Monospace Editor)</span>
+        <div className="flex-1 flex flex-col nm-card overflow-hidden min-h-[300px]">
+          <div className="px-3.5 py-2.5 border-b border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] flex items-center justify-between text-[11px] text-[var(--nm-fg-muted)]">
+            <span className="font-medium">Source Input (Monospace Editor)</span>
             <span className="font-mono-code tabular-nums">
               {inputText.length.toLocaleString()} chars · Drop .txt / .csv anywhere
             </span>
@@ -467,7 +469,7 @@ export function SanitizerView({
             placeholder="Paste support tickets, server logs, employee records, or click LOAD SAMPLE DATA above..."
             aria-label="Sensitive text input"
             spellCheck={false}
-            className="flex-1 w-full resize-none bg-transparent p-3.5 font-mono-code text-[12px] leading-6 text-[var(--nm-fg)] placeholder:text-[var(--nm-fg-subtle)] focus:outline-none"
+            className="flex-1 w-full resize-none bg-transparent p-4 font-mono-code text-[12px] leading-6 text-[var(--nm-fg)] placeholder:text-[var(--nm-fg-subtle)] focus:outline-none"
           />
         </div>
       )}

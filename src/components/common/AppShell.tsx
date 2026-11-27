@@ -111,12 +111,12 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
   return (
     <div className="h-screen w-full flex flex-col bg-[var(--nm-bg-canvas)] text-[var(--nm-fg)] overflow-hidden">
       {/* Slim Command Bar */}
-      <header className="h-11 shrink-0 border-b border-[var(--nm-border)] bg-[var(--nm-bg-surface)] px-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+      <header className="h-12 shrink-0 border-b border-[var(--nm-border)] bg-[var(--nm-bg-surface)]/90 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between gap-2 z-20">
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => setMobileNavOpen((v) => !v)}
-            className="md:hidden p-1.5 rounded hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg-muted)] cursor-pointer"
+            className="md:hidden p-1.5 rounded-lg hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg-muted)] cursor-pointer transition-colors"
             aria-label="Toggle navigation menu"
           >
             {mobileNavOpen ? <X size={16} /> : <Menu size={16} />}
@@ -124,45 +124,46 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
           <div className="md:hidden">
             <NullmarkLogo compact />
           </div>
-          <span className="text-xs font-medium text-[var(--nm-fg)] truncate">
+          <span className="text-[13px] font-semibold tracking-tight text-[var(--nm-fg)] truncate">
             {activeNavTitle}
           </span>
           <span className="hidden sm:inline-block text-[var(--nm-border-strong)]">/</span>
-          <span className="hidden sm:inline-block text-[11px] font-mono-code text-[var(--nm-fg-muted)] tabular-nums truncate">
+          <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[var(--nm-bg-elevated)] border border-[var(--nm-border)] text-[11px] font-mono-code text-[var(--nm-fg-muted)] tabular-nums truncate">
             {docStatusLabel}
           </span>
           {scanStatus === 'scanning' && (
             <span
               role="status"
               aria-live="polite"
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[var(--nm-accent-soft)] text-[var(--nm-accent)] text-[11px] font-mono-code tabular-nums"
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--nm-accent-soft)] border border-[var(--nm-accent)]/30 text-[var(--nm-accent)] text-[11px] font-mono-code tabular-nums"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--nm-accent)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--nm-accent)] animate-pulse" />
               Scanning {scanProgress}%
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setView('privacy')}
             title="Your data never leaves this browser. Detection, validation, and redaction are performed locally."
-            className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[11px] font-medium text-[var(--nm-success)] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--nm-success)]/30 bg-[var(--nm-success-soft)] hover:bg-[var(--nm-success)]/20 text-[11px] font-medium text-[var(--nm-success)] cursor-pointer transition-colors"
           >
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--nm-success)] animate-pulse" aria-hidden="true" />
             <ShieldCheck size={13} aria-hidden="true" />
-            <span className="hidden sm:inline">100% LOCAL PROCESSING</span>
+            <span className="hidden sm:inline tracking-wide">100% LOCAL PROCESSING</span>
             <span className="sm:hidden">LOCAL</span>
           </button>
 
-          <div className="hidden sm:flex items-center border border-[var(--nm-border)] rounded bg-[var(--nm-bg-elevated)]">
+          <div className="hidden sm:flex items-center border border-[var(--nm-border)] rounded-lg bg-[var(--nm-bg-elevated)] overflow-hidden">
             <button
               type="button"
               onClick={undo}
               disabled={historyPast.length === 0}
               title="Undo input/setting change"
               aria-label="Undo"
-              className="p-1.5 text-[var(--nm-fg-muted)] hover:text-[var(--nm-fg)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              className="p-1.5 text-[var(--nm-fg-muted)] hover:text-[var(--nm-fg)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition-colors"
             >
               <Undo2 size={13} />
             </button>
@@ -172,7 +173,7 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
               disabled={historyFuture.length === 0}
               title="Redo input/setting change"
               aria-label="Redo"
-              className="p-1.5 text-[var(--nm-fg-muted)] hover:text-[var(--nm-fg)] disabled:opacity-35 border-l border-[var(--nm-border)] cursor-pointer disabled:cursor-not-allowed"
+              className="p-1.5 text-[var(--nm-fg-muted)] hover:text-[var(--nm-fg)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-35 border-l border-[var(--nm-border)] cursor-pointer disabled:cursor-not-allowed transition-colors"
             >
               <Redo2 size={13} />
             </button>
@@ -183,7 +184,7 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
             title={`Theme: ${theme}`}
-            className="p-1.5 rounded border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg-muted)] cursor-pointer"
+            className="p-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg-muted)] hover:text-[var(--nm-fg)] cursor-pointer transition-colors"
           >
             {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
           </button>
@@ -192,7 +193,7 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
             type="button"
             onClick={() => resetSession({ clearAudit: true })}
             title="Clear document, mappings, audit log, and recreate worker"
-            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-danger-soft)] hover:border-[var(--nm-danger)] text-[11px] font-medium text-[var(--nm-fg-muted)] hover:text-[var(--nm-danger)] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-danger-soft)] hover:border-[var(--nm-danger)]/50 text-[11px] font-medium text-[var(--nm-fg-muted)] hover:text-[var(--nm-danger)] cursor-pointer transition-colors"
           >
             <RotateCcw size={12} aria-hidden="true" />
             <span className="hidden sm:inline">Reset session</span>
@@ -203,7 +204,7 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
             onClick={() => setInspectorOpen(!inspectorOpen)}
             aria-label={inspectorOpen ? 'Collapse inspector panel' : 'Expand inspector panel'}
             title={inspectorOpen ? 'Hide inspector' : 'Show inspector'}
-            className="hidden lg:inline-flex p-1.5 rounded border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg-muted)] cursor-pointer"
+            className="hidden lg:inline-flex p-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg-muted)] hover:text-[var(--nm-fg)] cursor-pointer transition-colors"
           >
             {inspectorOpen ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}
           </button>
@@ -215,13 +216,13 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
         {/* Persistent Navigation Rail (desktop) */}
         <aside
           aria-label="Primary navigation"
-          className="hidden md:flex w-52 shrink-0 flex-col justify-between border-r border-[var(--nm-border)] bg-[var(--nm-bg-surface)] py-3 px-2.5"
+          className="hidden md:flex w-56 shrink-0 flex-col justify-between border-r border-[var(--nm-border)] bg-[var(--nm-bg-surface)] py-4 px-3"
         >
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div className="px-1.5">
               <NullmarkLogo />
             </div>
-            <nav className="space-y-0.5">
+            <nav className="space-y-1">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = activeView === item.id;
@@ -231,12 +232,18 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
                     type="button"
                     onClick={() => setView(item.id)}
                     aria-current={active ? 'page' : undefined}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded text-xs font-medium transition-colors cursor-pointer ${
+                    className={`relative w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                       active
-                        ? 'bg-[var(--nm-accent-soft)] text-[var(--nm-accent)] border border-[var(--nm-accent)]/30'
+                        ? 'bg-[var(--nm-accent-soft)] text-[var(--nm-accent)] border border-[var(--nm-accent)]/30 shadow-sm'
                         : 'text-[var(--nm-fg-muted)] hover:bg-[var(--nm-bg-hover)] hover:text-[var(--nm-fg)] border border-transparent'
                     }`}
                   >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-[var(--nm-accent)]"
+                      />
+                    )}
                     <Icon size={15} aria-hidden="true" />
                     <span className="truncate">{item.label}</span>
                   </button>
@@ -245,10 +252,25 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
             </nav>
           </div>
 
-          <div className="px-2 pt-3 border-t border-[var(--nm-border)] text-[11px] text-[var(--nm-fg-subtle)] space-y-1">
-            <div className="font-mono-code">Zero network I/O</div>
-            <div>Ctrl+Enter: Scan</div>
-            <div>Ctrl+Shift+C: Copy</div>
+          <div className="rounded-xl border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)]/70 p-3 text-[11px] text-[var(--nm-fg-subtle)] space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-mono-code font-medium text-[var(--nm-fg-muted)]">Zero network I/O</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--nm-success)]" aria-hidden="true" />
+            </div>
+            <div className="space-y-1 pt-1 border-t border-[var(--nm-border)]">
+              <div className="flex items-center justify-between">
+                <span>Scan</span>
+                <kbd className="px-1.5 py-0.5 rounded bg-[var(--nm-bg-surface)] border border-[var(--nm-border)] font-mono-code text-[10px]">
+                  Ctrl+Enter
+                </kbd>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Copy</span>
+                <kbd className="px-1.5 py-0.5 rounded bg-[var(--nm-bg-surface)] border border-[var(--nm-border)] font-mono-code text-[10px]">
+                  Ctrl+Shift+C
+                </kbd>
+              </div>
+            </div>
           </div>
         </aside>
 

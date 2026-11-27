@@ -10,19 +10,20 @@
 :root,
 html.dark {
   color-scheme: dark;
-  --nm-bg-canvas: #0c0e12;
-  --nm-bg-surface: #12151c;
-  --nm-bg-elevated: #181c26;
-  --nm-bg-hover: #1e2330;
-  --nm-bg-active: #232938;
-  --nm-fg: #e6e9ef;
-  --nm-fg-muted: #98a2b3;
-  --nm-fg-subtle: #667085;
-  --nm-border: #252b38;
-  --nm-border-strong: #343d4f;
+  --nm-bg-canvas: #080a0f;
+  --nm-bg-surface: #10131a;
+  --nm-bg-elevated: #161b24;
+  --nm-bg-hover: #1c222e;
+  --nm-bg-active: #222938;
+  --nm-fg: #eef2f7;
+  --nm-fg-muted: #9aa4b8;
+  --nm-fg-subtle: #667185;
+  --nm-border: rgba(255, 255, 255, 0.08);
+  --nm-border-strong: rgba(255, 255, 255, 0.15);
   --nm-accent: #4c8dff;
   --nm-accent-fg: #ffffff;
   --nm-accent-soft: rgba(76, 141, 255, 0.14);
+  --nm-accent-glow: rgba(76, 141, 255, 0.28);
   --nm-insight: #a78bfa;
   --nm-insight-soft: rgba(167, 139, 250, 0.14);
   --nm-success: #22c55e;
@@ -35,13 +36,14 @@ html.dark {
   --nm-rejected-border: #64748b;
   --nm-focus-ring: #60a5fa;
   --nm-sweep-bar: #0b0d11;
+  --nm-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
   --nm-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --nm-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html.light {
   color-scheme: light;
-  --nm-bg-canvas: #f3f5f8;
+  --nm-bg-canvas: #f4f6fa;
   --nm-bg-surface: #ffffff;
   --nm-bg-elevated: #f8fafc;
   --nm-bg-hover: #eef2f7;
@@ -49,23 +51,25 @@ html.light {
   --nm-fg: #0f172a;
   --nm-fg-muted: #475569;
   --nm-fg-subtle: #64748b;
-  --nm-border: #d5dce6;
-  --nm-border-strong: #94a3b8;
-  --nm-accent: #1d5fd6;
+  --nm-border: #dce3ed;
+  --nm-border-strong: #b6c2d2;
+  --nm-accent: #2563eb;
   --nm-accent-fg: #ffffff;
-  --nm-accent-soft: rgba(29, 95, 214, 0.12);
+  --nm-accent-soft: rgba(37, 99, 235, 0.1);
+  --nm-accent-glow: rgba(37, 99, 235, 0.22);
   --nm-insight: #6d28d9;
-  --nm-insight-soft: rgba(109, 40, 217, 0.12);
+  --nm-insight-soft: rgba(109, 40, 217, 0.1);
   --nm-success: #15803d;
-  --nm-success-soft: rgba(21, 128, 61, 0.12);
+  --nm-success-soft: rgba(21, 128, 61, 0.1);
   --nm-warning: #b45309;
-  --nm-warning-soft: rgba(180, 83, 9, 0.12);
+  --nm-warning-soft: rgba(180, 83, 9, 0.1);
   --nm-danger: #b91c1c;
-  --nm-danger-soft: rgba(185, 28, 28, 0.12);
+  --nm-danger-soft: rgba(185, 28, 28, 0.1);
   --nm-rejected-bg: rgba(100, 116, 139, 0.12);
   --nm-rejected-border: #64748b;
-  --nm-focus-ring: #1d5fd6;
+  --nm-focus-ring: #2563eb;
   --nm-sweep-bar: #0f172a;
+  --nm-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -10px rgba(15, 23, 42, 0.08);
 }
 
 * {
@@ -96,6 +100,47 @@ body,
 :focus-visible {
   outline: 2px solid var(--nm-focus-ring);
   outline-offset: 2px;
+}
+
+.nm-card {
+  background-color: var(--nm-bg-surface);
+  border: 1px solid var(--nm-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--nm-shadow-card);
+}
+
+.nm-hero-surface {
+  position: relative;
+  background:
+    radial-gradient(600px circle at 0% 0%, var(--nm-accent-soft), transparent 60%),
+    radial-gradient(500px circle at 100% 100%, var(--nm-insight-soft), transparent 60%),
+    var(--nm-bg-surface);
+  border: 1px solid var(--nm-border-strong);
+  border-radius: 0.875rem;
+  box-shadow: var(--nm-shadow-card);
+}
+
+/* Subtle custom scrollbars */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--nm-border-strong);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--nm-fg-subtle);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 /* Signature redaction sweep animation */

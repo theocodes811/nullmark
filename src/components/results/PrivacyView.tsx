@@ -65,13 +65,13 @@ export function PrivacyView() {
   const externalRequests = resources.filter((r) => !r.isSameOrigin);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-4">
-      <section className="border border-[var(--nm-success)]/40 bg-[var(--nm-bg-surface)] rounded-md p-4 space-y-2">
-        <div className="flex items-center gap-2 text-[var(--nm-success)] text-xs font-semibold">
-          <ShieldCheck size={16} />
+    <div className="max-w-5xl mx-auto space-y-5">
+      <section className="nm-hero-surface border-[var(--nm-success)]/40 p-5 space-y-2.5">
+        <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-[var(--nm-success)]/30 bg-[var(--nm-success-soft)] text-[var(--nm-success)] text-[11px] font-semibold">
+          <ShieldCheck size={14} />
           <span>100% LOCAL PROCESSING — VERIFICATION SURFACE</span>
         </div>
-        <h1 className="text-base font-semibold text-[var(--nm-fg)]">
+        <h1 className="text-lg font-bold tracking-tight text-[var(--nm-fg)]">
           Your data never leaves this browser. Detection, validation, and redaction are performed
           locally.
         </h1>
@@ -83,7 +83,7 @@ export function PrivacyView() {
       </section>
 
       {/* Live Trust Panel (Tier 2) */}
-      <section className="border border-[var(--nm-border)] bg-[var(--nm-bg-surface)] rounded-md p-4 space-y-3">
+      <section className="nm-card p-5 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--nm-fg)]">
             <Activity size={14} className="text-[var(--nm-accent)]" />
@@ -92,7 +92,7 @@ export function PrivacyView() {
           <button
             type="button"
             onClick={() => setRefreshTick((t) => t + 1)}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[11px] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[11px] cursor-pointer transition-colors"
           >
             <RefreshCw size={11} /> Refresh Telemetry
           </button>
