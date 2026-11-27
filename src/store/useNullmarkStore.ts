@@ -72,6 +72,7 @@ export interface ToastMessage {
 
 interface NullmarkState {
   // Navigation & layout
+  showLanding: boolean;
   activeView: WorkspaceView;
   inspectorOpen: boolean;
   editorExpanded: boolean;
@@ -118,6 +119,8 @@ interface NullmarkState {
 
   // Actions
   setView: (view: WorkspaceView) => void;
+  enterWorkspace: (view?: WorkspaceView) => void;
+  openLanding: () => void;
   setInspectorOpen: (open: boolean) => void;
   setEditorExpanded: (expanded: boolean) => void;
   setEditorMode: (mode: EditorMode) => void;
@@ -416,6 +419,7 @@ export const useNullmarkStore = create<NullmarkState>((set, get) => {
   });
 
   return {
+    showLanding: true,
     activeView: 'dashboard',
     inspectorOpen: true,
     editorExpanded: false,
@@ -455,7 +459,9 @@ export const useNullmarkStore = create<NullmarkState>((set, get) => {
     cspViolationCount: 0,
     toast: null,
 
-    setView: (view) => set({ activeView: view }),
+    setView: (view) => set({ activeView: view, showLanding: false }),
+    enterWorkspace: (view = 'dashboard') => set({ activeView: view, showLanding: false }),
+    openLanding: () => set({ showLanding: true }),
     setInspectorOpen: (open) => set({ inspectorOpen: open }),
     setEditorExpanded: (expanded) => set({ editorExpanded: expanded }),
     setEditorMode: (editorMode) => set({ editorMode }),
@@ -639,6 +645,7 @@ export const useNullmarkStore = create<NullmarkState>((set, get) => {
         ? [...s.historyPast.slice(-29), makeHistorySnapshot(s)]
         : s.historyPast;
       set({
+        showLanding: false,
         activeView: 'sanitizer',
         documentFormat: 'text',
         inputText: SAMPLE_TEXT,
@@ -669,6 +676,7 @@ export const useNullmarkStore = create<NullmarkState>((set, get) => {
         ? [...s.historyPast.slice(-29), makeHistorySnapshot(s)]
         : s.historyPast;
       set({
+        showLanding: false,
         activeView: 'sanitizer',
         documentFormat: 'text',
         inputText: text,
@@ -695,6 +703,7 @@ export const useNullmarkStore = create<NullmarkState>((set, get) => {
         : s.historyPast;
       const sizeBytes = new Blob([SAMPLE_CSV]).size;
       set({
+        showLanding: false,
         activeView: 'sanitizer',
         documentFormat: 'csv',
         rawCsvText: SAMPLE_CSV,

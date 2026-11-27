@@ -6,12 +6,14 @@ import { InspectorRail } from './components/editor/InspectorRail';
 import { SanitizerView } from './components/editor/SanitizerView';
 import { AnalyticsView } from './components/results/AnalyticsView';
 import { AuditView } from './components/results/AuditView';
+import { LandingPage } from './components/landing/LandingPage';
 import { PrivacyView } from './components/results/PrivacyView';
 import { SettingsView } from './components/settings/SettingsView';
 import { useNullmarkStore } from './store/useNullmarkStore';
 
 export function App() {
   const {
+    showLanding,
     activeView,
     documentFormat,
     redaction,
@@ -76,12 +78,16 @@ export function App() {
 
   return (
     <ErrorBoundary onReset={() => resetSession({ clearAudit: true })}>
-      <AppShell
-        inspector={<InspectorRail />}
-        onCopySanitized={handleCopySanitized}
-      >
-        {renderView()}
-      </AppShell>
+      {showLanding ? (
+        <LandingPage />
+      ) : (
+        <AppShell
+          inspector={<InspectorRail />}
+          onCopySanitized={handleCopySanitized}
+        >
+          {renderView()}
+        </AppShell>
+      )}
     </ErrorBoundary>
   );
 }
