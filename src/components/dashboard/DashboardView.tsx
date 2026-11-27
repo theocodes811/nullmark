@@ -74,7 +74,7 @@ export function DashboardView() {
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-8">
       {/* Operational launchpad header */}
-      <section className="nm-hero-surface p-6 sm:p-8">
+      <section className="nm-hero-surface p-6 sm:p-8 nm-fade-up">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--nm-success)]/30 bg-[var(--nm-success-soft)] text-[10px] font-mono-code uppercase tracking-[0.14em] text-[var(--nm-success)]">
@@ -179,8 +179,8 @@ export function DashboardView() {
       </section>
 
       {/* Live state strip */}
-      <section aria-label="Live session metrics" className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="nm-card p-4 transition-colors hover:border-[var(--nm-border-strong)]">
+      <section aria-label="Live session metrics" className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 nm-fade-up nm-stagger-1">
+        <div className="nm-card nm-card-lift p-4">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-[var(--nm-fg-muted)]">Detected Entities</span>
             <span className="p-1.5 rounded-lg bg-[var(--nm-accent-soft)] text-[var(--nm-accent)]">
@@ -240,8 +240,8 @@ export function DashboardView() {
       </section>
 
       {/* Next safe actions */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="nm-card p-5 flex flex-col justify-between gap-4 transition-colors hover:border-[var(--nm-accent)]/40">
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4 nm-fade-up nm-stagger-2">
+        <div className="nm-card nm-card-lift p-5 flex flex-col justify-between gap-4 hover:border-[var(--nm-accent)]/40">
           <div className="flex items-start gap-3.5">
             <div className="p-2.5 rounded-xl bg-[var(--nm-accent-soft)] border border-[var(--nm-accent)]/20 text-[var(--nm-accent)] shrink-0">
               <FileText size={18} />
@@ -266,7 +266,7 @@ export function DashboardView() {
           </button>
         </div>
 
-        <div className="nm-card p-5 flex flex-col justify-between gap-4 transition-colors hover:border-[var(--nm-insight)]/40">
+        <div className="nm-card nm-card-lift p-5 flex flex-col justify-between gap-4 hover:border-[var(--nm-insight)]/40">
           <div className="flex items-start gap-3.5">
             <div className="p-2.5 rounded-xl bg-[var(--nm-insight-soft)] border border-[var(--nm-insight)]/20 text-[var(--nm-insight)] shrink-0">
               <Database size={18} />

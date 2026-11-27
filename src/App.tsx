@@ -85,7 +85,9 @@ export function App() {
           inspector={<InspectorRail />}
           onCopySanitized={handleCopySanitized}
         >
-          {renderView()}
+          <div key={activeView} className="h-full min-h-0 nm-view-enter">
+            {renderView()}
+          </div>
         </AppShell>
       )}
     </ErrorBoundary>

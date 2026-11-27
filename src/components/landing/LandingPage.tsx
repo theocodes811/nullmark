@@ -118,7 +118,7 @@ export function LandingPage() {
       {/* Main Content */}
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-12">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-12 nm-fade-up">
           <div className="nm-hero-surface p-6 sm:p-10 lg:p-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
               <div className="lg:col-span-7 space-y-5">
@@ -219,7 +219,10 @@ export function LandingPage() {
                       <div className="text-[10px] uppercase tracking-wider text-[var(--nm-fg-subtle)]">
                         Detected &amp; Sanitized
                       </div>
-                      <div className="p-3 rounded-lg bg-[var(--nm-bg-canvas)] border border-[var(--nm-border)] space-y-1.5">
+                      <div
+                        key={previewMode}
+                        className="p-3 rounded-lg bg-[var(--nm-bg-canvas)] border border-[var(--nm-border)] space-y-1.5 nm-token-pop"
+                      >
                         <div>
                           <span className="text-[var(--nm-fg-muted)]">email: </span>
                           <span className="px-1.5 py-0.5 rounded bg-[var(--nm-accent-soft)] text-[var(--nm-accent)]">
@@ -260,9 +263,9 @@ export function LandingPage() {
         </section>
 
         {/* Three Architectural Pillars */}
-        <section id="capabilities" className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+        <section id="capabilities" className="max-w-6xl mx-auto px-4 sm:px-6 py-6 nm-fade-up nm-stagger-1">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="nm-card p-6 space-y-3">
+            <div className="nm-card nm-card-lift p-6 space-y-3">
               <div className="w-9 h-9 rounded-xl bg-[var(--nm-success-soft)] border border-[var(--nm-success)]/25 flex items-center justify-center text-[var(--nm-success)]">
                 <Cpu size={17} />
               </div>
@@ -276,7 +279,7 @@ export function LandingPage() {
               </p>
             </div>
 
-            <div className="nm-card p-6 space-y-3">
+            <div className="nm-card nm-card-lift p-6 space-y-3">
               <div className="w-9 h-9 rounded-xl bg-[var(--nm-accent-soft)] border border-[var(--nm-accent)]/25 flex items-center justify-center text-[var(--nm-accent)]">
                 <Fingerprint size={17} />
               </div>
@@ -289,7 +292,7 @@ export function LandingPage() {
               </p>
             </div>
 
-            <div className="nm-card p-6 space-y-3">
+            <div className="nm-card nm-card-lift p-6 space-y-3">
               <div className="w-9 h-9 rounded-xl bg-[var(--nm-insight-soft)] border border-[var(--nm-insight)]/25 flex items-center justify-center text-[var(--nm-insight)]">
                 <KeyRound size={17} />
               </div>
