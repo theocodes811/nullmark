@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   ArrowRight,
   CheckCircle2,
@@ -58,7 +59,16 @@ export function LandingPage() {
     loadSampleText,
     loadSampleCsv,
     loadPresetText,
-  } = useNullmarkStore();
+  } = useNullmarkStore(
+    useShallow((s) => ({
+      theme: s.theme,
+      toggleTheme: s.toggleTheme,
+      enterWorkspace: s.enterWorkspace,
+      loadSampleText: s.loadSampleText,
+      loadSampleCsv: s.loadSampleCsv,
+      loadPresetText: s.loadPresetText,
+    })),
+  );
 
   const [previewMode, setPreviewMode] = useState<PreviewMode>('PSEUDONYM');
   const [autoCycle, setAutoCycle] = useState(true);

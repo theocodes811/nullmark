@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { AlertTriangle, BarChart3, ShieldAlert, Sparkles } from 'lucide-react';
 import { ALL_ENTITY_TYPES, type RejectionReason } from '../../engine/entityTypes';
 import { useNullmarkStore } from '../../store/useNullmarkStore';
-import { computeAnalyticsSummary } from '../../utils/analyticsSelectors';
+import { computeAnalyticsSummary, selectActiveScanData } from '../../utils/analyticsSelectors';
 import { evaluateComplianceRisk } from '../../utils/complianceRisk';
 import {
   ENTITY_UI_META,
@@ -19,11 +20,20 @@ export function AnalyticsView() {
     enabledCategories,
     redactUnvalidated,
     loadSampleText,
-  } = useNullmarkStore();
+  } = useNullmarkStore(
+    useShallow((s) => ({
+      documentFormat: s.documentFormat,
+      inputText: s.inputText,
+      detection: s.detection,
+      csvScan: s.csvScan,
+      enabledCategories: s.enabledCategories,
+      redactUnvalidated: s.redactUnvalidated,
+      loadSampleText: s.loadSampleText,
+    })),
+  );
 
   const compliance = useMemo(() => {
-    const entities =
-      documentFormat === 'csv' ? (csvScan?.entities ?? []) : (detection?.entities ?? []);
+    const { entities } = selectActiveScanData(documentFormat, detection, csvScan);
     return evaluateComplianceRisk(
       entities,
       documentFormat === 'text' ? inputText : undefined,
@@ -31,10 +41,7 @@ export function AnalyticsView() {
   }, [documentFormat, csvScan, detection, inputText]);
 
   const summary = useMemo(() => {
-    const entities =
-      documentFormat === 'csv' ? (csvScan?.entities ?? []) : (detection?.entities ?? []);
-    const rejected =
-      documentFormat === 'csv' ? (csvScan?.rejected ?? []) : (detection?.rejected ?? []);
+    const { entities, rejected } = selectActiveScanData(documentFormat, detection, csvScan);
     const candidatesExamined =
       documentFormat === 'csv'
         ? csvScan?.candidatesExamined

@@ -127,3 +127,26 @@ export function computeAnalyticsSummary(
     rejectedByReason,
   };
 }
+
+/**
+ * Extracts active entities and rejected candidates uniformly for text or CSV scans.
+ */
+export function selectActiveScanData(
+  documentFormat: 'text' | 'csv',
+  detection: { entities: readonly DetectedEntity[]; rejected: readonly RejectedCandidate[] } | null,
+  csvScan: { entities: readonly DetectedEntity[]; rejected: readonly RejectedCandidate[] } | null,
+): {
+  entities: readonly DetectedEntity[];
+  rejected: readonly RejectedCandidate[];
+} {
+  if (documentFormat === 'csv') {
+    return {
+      entities: csvScan?.entities ?? [],
+      rejected: csvScan?.rejected ?? [],
+    };
+  }
+  return {
+    entities: detection?.entities ?? [],
+    rejected: detection?.rejected ?? [],
+  };
+}

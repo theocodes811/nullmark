@@ -282,6 +282,38 @@ function recomputeRedactionOutput(state: NullmarkState): {
   };
 }
 
+function loadTextFixture(
+  get: () => NullmarkState,
+  set: (partial: Partial<NullmarkState> | ((s: NullmarkState) => Partial<NullmarkState>)) => void,
+  text: string,
+  note: string,
+): void {
+  const s = get();
+  pseudonymSession.clear();
+  const past =
+    s.inputText || s.rawCsvText
+      ? [...s.historyPast.slice(-29), makeHistorySnapshot(s)]
+      : s.historyPast;
+  set({
+    showLanding: false,
+    activeView: 'sanitizer',
+    documentFormat: 'text',
+    inputText: text,
+    rawCsvText: '',
+    fileMeta: null,
+    historyPast: past,
+    historyFuture: [],
+    revealedPlaceholders: {},
+  });
+  enqueueAudit(get, set, {
+    action: 'IMPORT',
+    status: 'ok',
+    fileMeta: { extension: '.txt', sizeBytes: new TextEncoder().encode(text).length },
+    note,
+  });
+  get().triggerScan();
+}
+
 export const useNullmarkStore = create<NullmarkState>((set, get) => {
   // Wire Web Worker callbacks
   scanWorkerClient.attach({
@@ -639,29 +671,7 @@ export const useNullmarkStore = create<NullmarkState>((set, get) => {
     },
 
     loadSampleText: () => {
-      const s = get();
-      pseudonymSession.clear();
-      const past = s.inputText || s.rawCsvText
-        ? [...s.historyPast.slice(-29), makeHistorySnapshot(s)]
-        : s.historyPast;
-      set({
-        showLanding: false,
-        activeView: 'sanitizer',
-        documentFormat: 'text',
-        inputText: SAMPLE_TEXT,
-        rawCsvText: '',
-        fileMeta: null,
-        historyPast: past,
-        historyFuture: [],
-        revealedPlaceholders: {},
-      });
-      enqueueAudit(get, set, {
-        action: 'IMPORT',
-        status: 'ok',
-        fileMeta: { extension: '.txt', sizeBytes: new Blob([SAMPLE_TEXT]).size },
-        note: 'Loaded synthetic sample text fixture',
-      });
-      get().triggerScan();
+      loadTextFixture(get, set, SAMPLE_TEXT, 'Loaded synthetic sample text fixture');
     },
 
     loadPresetText: (preset) => {
@@ -670,29 +680,7 @@ export const useNullmarkStore = create<NullmarkState>((set, get) => {
         preset === 'clinical'
           ? 'Loaded clinical intake note preset'
           : 'Loaded candidate resume preset';
-      const s = get();
-      pseudonymSession.clear();
-      const past = s.inputText || s.rawCsvText
-        ? [...s.historyPast.slice(-29), makeHistorySnapshot(s)]
-        : s.historyPast;
-      set({
-        showLanding: false,
-        activeView: 'sanitizer',
-        documentFormat: 'text',
-        inputText: text,
-        rawCsvText: '',
-        fileMeta: null,
-        historyPast: past,
-        historyFuture: [],
-        revealedPlaceholders: {},
-      });
-      enqueueAudit(get, set, {
-        action: 'IMPORT',
-        status: 'ok',
-        fileMeta: { extension: '.txt', sizeBytes: new Blob([text]).size },
-        note,
-      });
-      get().triggerScan();
+      loadTextFixture(get, set, text, note);
     },
 
     loadSampleCsv: () => {

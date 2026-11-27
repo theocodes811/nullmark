@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useEffect,
   useMemo,
   useRef,
@@ -6,6 +8,7 @@ import {
   type ChangeEvent,
   type DragEvent,
 } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   Bot,
   Copy,
@@ -30,13 +33,18 @@ import {
 } from '../../processing';
 import type { RedactionMode } from '../../redaction';
 import { useNullmarkStore } from '../../store/useNullmarkStore';
-import { computeAnalyticsSummary } from '../../utils/analyticsSelectors';
+import { computeAnalyticsSummary, selectActiveScanData } from '../../utils/analyticsSelectors';
 import { ENTITY_UI_META } from '../../utils/entityMetadata';
 import { EntityIcon } from '../common/EntityBadge';
 import { CsvTableView } from './CsvTableView';
 import { DiffSplitView } from './DiffSplitView';
-import { ReidentifyModal } from './ReidentifyModal';
-import { AiFirewallModal } from './AiFirewallModal';
+
+const ReidentifyModal = lazy(() =>
+  import('./ReidentifyModal').then((m) => ({ default: m.ReidentifyModal })),
+);
+const AiFirewallModal = lazy(() =>
+  import('./AiFirewallModal').then((m) => ({ default: m.AiFirewallModal })),
+);
 
 const MODE_OPTIONS: { id: RedactionMode; label: string }[] = [
   { id: 'FULL_MASK', label: 'Full Mask' },
@@ -88,7 +96,41 @@ export function SanitizerView({
     clearDocument,
     logAuditEvent,
     showToast,
-  } = useNullmarkStore();
+  } = useNullmarkStore(
+    useShallow((s) => ({
+      documentFormat: s.documentFormat,
+      inputText: s.inputText,
+      setInputText: s.setInputText,
+      editorMode: s.editorMode,
+      setEditorMode: s.setEditorMode,
+      editorExpanded: s.editorExpanded,
+      setEditorExpanded: s.setEditorExpanded,
+      mode: s.mode,
+      setMode: s.setMode,
+      categoryFilters: s.categoryFilters,
+      toggleVisualFilter: s.toggleVisualFilter,
+      enabledCategories: s.enabledCategories,
+      redactUnvalidated: s.redactUnvalidated,
+      detection: s.detection,
+      csvScan: s.csvScan,
+      redaction: s.redaction,
+      csvRedaction: s.csvRedaction,
+      scanStatus: s.scanStatus,
+      scanError: s.scanError,
+      selectedEntityId: s.selectedEntityId,
+      selectedRejectedId: s.selectedRejectedId,
+      selectEntity: s.selectEntity,
+      selectRejected: s.selectRejected,
+      sweepCounter: s.sweepCounter,
+      triggerScan: s.triggerScan,
+      loadSampleText: s.loadSampleText,
+      loadSampleCsv: s.loadSampleCsv,
+      importFileBuffer: s.importFileBuffer,
+      clearDocument: s.clearDocument,
+      logAuditEvent: s.logAuditEvent,
+      showToast: s.showToast,
+    })),
+  );
 
   // Debounced live re-scan only when user edits text in edit mode
   const lastEditedInputRef = useRef<string>(inputText);
@@ -111,10 +153,7 @@ export function SanitizerView({
   }, [inputText, documentFormat, editorMode, triggerScan]);
 
   const summary = useMemo(() => {
-    const entities =
-      documentFormat === 'csv' ? (csvScan?.entities ?? []) : (detection?.entities ?? []);
-    const rejected =
-      documentFormat === 'csv' ? (csvScan?.rejected ?? []) : (detection?.rejected ?? []);
+    const { entities, rejected } = selectActiveScanData(documentFormat, detection, csvScan);
     return computeAnalyticsSummary(
       entities,
       rejected,
@@ -479,8 +518,14 @@ export function SanitizerView({
         </div>
       )}
 
-      <ReidentifyModal open={reidentifyOpen} onClose={() => setReidentifyOpen(false)} />
-      <AiFirewallModal open={aiFirewallOpen} onClose={() => setAiFirewallOpen(false)} />
+      <Suspense fallback={null}>
+        {reidentifyOpen && (
+          <ReidentifyModal open={reidentifyOpen} onClose={() => setReidentifyOpen(false)} />
+        )}
+        {aiFirewallOpen && (
+          <AiFirewallModal open={aiFirewallOpen} onClose={() => setAiFirewallOpen(false)} />
+        )}
+      </Suspense>
     </div>
   );
 }

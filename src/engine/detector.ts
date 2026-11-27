@@ -33,6 +33,54 @@ function nowMs(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
 }
 
+function recordAccepted(
+  accepted: DetectedEntity[],
+  nextId: () => number,
+  type: EntityType,
+  raw: string,
+  start: number,
+  end: number,
+  outcome: {
+    canonical: string;
+    status: DetectedEntity['status'];
+    metadata: DetectedEntity['metadata'];
+  },
+  options: DetectOptions,
+): void {
+  const headerBoost = options.headerHintType === type;
+  accepted.push({
+    id: makeEntityId('ent', nextId(), start, end),
+    type,
+    value: raw,
+    canonical: outcome.canonical,
+    start,
+    end,
+    status: outcome.status,
+    confidence: deriveConfidence(outcome.status, headerBoost),
+    metadata: headerBoost ? { ...outcome.metadata, headerBoost: true } : outcome.metadata,
+  });
+}
+
+function recordRejected(
+  rejected: RejectedCandidate[],
+  nextId: () => number,
+  type: EntityType,
+  raw: string,
+  start: number,
+  end: number,
+  outcome: { reason: RejectedCandidate['reason']; detail?: string },
+): void {
+  rejected.push({
+    id: makeEntityId('rej', nextId(), start, end),
+    type,
+    value: raw,
+    start,
+    end,
+    reason: outcome.reason,
+    detail: outcome.detail,
+  });
+}
+
 function classifyNumericRun(
   raw: string,
   start: number,
@@ -52,28 +100,9 @@ function classifyNumericRun(
   if (hasPlus || hasParens || hasDots || startsWithDoubleZero) {
     const outcome = validatePhone(raw);
     if (outcome.ok) {
-      const headerBoost = options.headerHintType === 'PHONE';
-      accepted.push({
-        id: makeEntityId('ent', nextId(), start, end),
-        type: 'PHONE',
-        value: raw,
-        canonical: outcome.canonical,
-        start,
-        end,
-        status: outcome.status,
-        confidence: deriveConfidence(outcome.status, headerBoost),
-        metadata: headerBoost ? { ...outcome.metadata, headerBoost: true } : outcome.metadata,
-      });
+      recordAccepted(accepted, nextId, 'PHONE', raw, start, end, outcome, options);
     } else if (hasPlus || startsWithDoubleZero || hasParens) {
-      rejected.push({
-        id: makeEntityId('rej', nextId(), start, end),
-        type: 'PHONE',
-        value: raw,
-        start,
-        end,
-        reason: outcome.reason,
-        detail: outcome.detail,
-      });
+      recordRejected(rejected, nextId, 'PHONE', raw, start, end, outcome);
     }
     return;
   }
@@ -82,28 +111,9 @@ function classifyNumericRun(
   if (digits.length >= 13 && digits.length <= 19) {
     const outcome = validateCreditCard(raw);
     if (outcome.ok) {
-      const headerBoost = options.headerHintType === 'CREDIT_CARD';
-      accepted.push({
-        id: makeEntityId('ent', nextId(), start, end),
-        type: 'CREDIT_CARD',
-        value: raw,
-        canonical: outcome.canonical,
-        start,
-        end,
-        status: outcome.status,
-        confidence: deriveConfidence(outcome.status, headerBoost),
-        metadata: headerBoost ? { ...outcome.metadata, headerBoost: true } : outcome.metadata,
-      });
+      recordAccepted(accepted, nextId, 'CREDIT_CARD', raw, start, end, outcome, options);
     } else {
-      rejected.push({
-        id: makeEntityId('rej', nextId(), start, end),
-        type: 'CREDIT_CARD',
-        value: raw,
-        start,
-        end,
-        reason: outcome.reason,
-        detail: outcome.detail,
-      });
+      recordRejected(rejected, nextId, 'CREDIT_CARD', raw, start, end, outcome);
     }
     return;
   }

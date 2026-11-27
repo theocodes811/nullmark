@@ -1,4 +1,5 @@
-import { useRef, type ChangeEvent } from 'react';
+import { useMemo, useRef, type ChangeEvent } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   ArrowRight,
   CreditCard,
@@ -18,7 +19,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useNullmarkStore } from '../../store/useNullmarkStore';
-import { computeAnalyticsSummary } from '../../utils/analyticsSelectors';
+import { computeAnalyticsSummary, selectActiveScanData } from '../../utils/analyticsSelectors';
 
 const DETECTOR_CAPABILITIES = [
   { label: 'Email Addresses', badge: 'RFC + Domain', icon: Mail, color: 'text-[var(--nm-accent)] bg-[var(--nm-accent-soft)] border-[var(--nm-accent)]/25' },
@@ -45,16 +46,32 @@ export function DashboardView() {
     redactUnvalidated,
     auditEntries,
     mode,
-  } = useNullmarkStore();
-
-  const entities = documentFormat === 'csv' ? (csvScan?.entities ?? []) : (detection?.entities ?? []);
-  const rejected = documentFormat === 'csv' ? (csvScan?.rejected ?? []) : (detection?.rejected ?? []);
-  const summary = computeAnalyticsSummary(
-    entities,
-    rejected,
-    enabledCategories,
-    redactUnvalidated,
+  } = useNullmarkStore(
+    useShallow((s) => ({
+      setView: s.setView,
+      loadSampleText: s.loadSampleText,
+      loadPresetText: s.loadPresetText,
+      loadSampleCsv: s.loadSampleCsv,
+      importFileBuffer: s.importFileBuffer,
+      documentFormat: s.documentFormat,
+      detection: s.detection,
+      csvScan: s.csvScan,
+      enabledCategories: s.enabledCategories,
+      redactUnvalidated: s.redactUnvalidated,
+      auditEntries: s.auditEntries,
+      mode: s.mode,
+    })),
   );
+
+  const summary = useMemo(() => {
+    const { entities, rejected } = selectActiveScanData(documentFormat, detection, csvScan);
+    return computeAnalyticsSummary(
+      entities,
+      rejected,
+      enabledCategories,
+      redactUnvalidated,
+    );
+  }, [documentFormat, csvScan, detection, enabledCategories, redactUnvalidated]);
   const posturePct =
     summary.totalEntities > 0
       ? Math.round((summary.redactionsPerformed / summary.totalEntities) * 100)

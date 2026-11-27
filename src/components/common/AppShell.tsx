@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   BarChart3,
   Command,
@@ -21,8 +22,11 @@ import {
   useNullmarkStore,
   type WorkspaceView,
 } from '../../store/useNullmarkStore';
-import { CommandPalette } from './CommandPalette';
 import { NullmarkLogo } from './NullmarkLogo';
+
+const CommandPalette = lazy(() =>
+  import('./CommandPalette').then((m) => ({ default: m.CommandPalette })),
+);
 
 interface NavItem {
   id: WorkspaceView;
@@ -69,7 +73,32 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
     selectRejected,
     toast,
     dismissToast,
-  } = useNullmarkStore();
+  } = useNullmarkStore(
+    useShallow((s) => ({
+      activeView: s.activeView,
+      setView: s.setView,
+      inspectorOpen: s.inspectorOpen,
+      setInspectorOpen: s.setInspectorOpen,
+      theme: s.theme,
+      toggleTheme: s.toggleTheme,
+      documentFormat: s.documentFormat,
+      inputText: s.inputText,
+      rawCsvText: s.rawCsvText,
+      csvScan: s.csvScan,
+      scanStatus: s.scanStatus,
+      scanProgress: s.scanProgress,
+      historyPast: s.historyPast,
+      historyFuture: s.historyFuture,
+      undo: s.undo,
+      redo: s.redo,
+      triggerScan: s.triggerScan,
+      resetSession: s.resetSession,
+      selectEntity: s.selectEntity,
+      selectRejected: s.selectRejected,
+      toast: s.toast,
+      dismissToast: s.dismissToast,
+    })),
+  );
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -400,12 +429,14 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
         </div>
       )}
       {/* Command Palette (Cmd/Ctrl+K) */}
-      {commandOpen && (
-        <CommandPalette
-          onClose={() => setCommandOpen(false)}
-          onCopySanitized={onCopySanitized}
-        />
-      )}
+      <Suspense fallback={null}>
+        {commandOpen && (
+          <CommandPalette
+            onClose={() => setCommandOpen(false)}
+            onCopySanitized={onCopySanitized}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

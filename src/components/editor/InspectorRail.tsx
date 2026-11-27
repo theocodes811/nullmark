@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   AlertCircle,
   CheckCircle2,
@@ -9,6 +10,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { getAuditActionLabel, useNullmarkStore } from '../../store/useNullmarkStore';
+import { selectActiveScanData } from '../../utils/analyticsSelectors';
 import {
   ENTITY_UI_META,
   REJECTION_REASON_LABEL,
@@ -54,12 +56,32 @@ export function InspectorRail() {
     hidePlaceholder,
     auditEntries,
     setView,
-  } = useNullmarkStore();
+  } = useNullmarkStore(
+    useShallow((s) => ({
+      documentFormat: s.documentFormat,
+      inputText: s.inputText,
+      detection: s.detection,
+      csvScan: s.csvScan,
+      scanStatus: s.scanStatus,
+      scanProgress: s.scanProgress,
+      selectedEntityId: s.selectedEntityId,
+      selectedRejectedId: s.selectedRejectedId,
+      selectRejected: s.selectRejected,
+      mappingEntries: s.mappingEntries,
+      revealedPlaceholders: s.revealedPlaceholders,
+      revealPlaceholder: s.revealPlaceholder,
+      hidePlaceholder: s.hidePlaceholder,
+      auditEntries: s.auditEntries,
+      setView: s.setView,
+    })),
+  );
 
   const [tab, setTab] = useState<'inspect' | 'mappings' | 'activity'>('inspect');
 
-  const entities = documentFormat === 'csv' ? (csvScan?.entities ?? []) : (detection?.entities ?? []);
-  const rejected = documentFormat === 'csv' ? (csvScan?.rejected ?? []) : (detection?.rejected ?? []);
+  const { entities, rejected } = useMemo(
+    () => selectActiveScanData(documentFormat, detection, csvScan),
+    [documentFormat, detection, csvScan],
+  );
 
   const selectedEntity = selectedEntityId
     ? entities.find((e) => e.id === selectedEntityId) ?? null
