@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+:root,
+html.dark {
+  color-scheme: dark;
+  --nm-bg-canvas: #0c0e12;
+  --nm-bg-surface: #12151c;
+  --nm-bg-elevated: #181c26;
+  --nm-bg-hover: #1e2330;
+  --nm-bg-active: #232938;
+  --nm-fg: #e6e9ef;
+  --nm-fg-muted: #98a2b3;
+  --nm-fg-subtle: #667085;
+  --nm-border: #252b38;
+  --nm-border-strong: #343d4f;
+  --nm-accent: #4c8dff;
+  --nm-accent-fg: #ffffff;
+  --nm-accent-soft: rgba(76, 141, 255, 0.14);
+  --nm-insight: #a78bfa;
+  --nm-insight-soft: rgba(167, 139, 250, 0.14);
+  --nm-success: #22c55e;
+  --nm-success-soft: rgba(34, 197, 94, 0.14);
+  --nm-warning: #f59e0b;
+  --nm-warning-soft: rgba(245, 158, 11, 0.14);
+  --nm-danger: #ef4444;
+  --nm-danger-soft: rgba(239, 68, 68, 0.14);
+  --nm-rejected-bg: rgba(148, 163, 184, 0.12);
+  --nm-rejected-border: #64748b;
+  --nm-focus-ring: #60a5fa;
+  --nm-sweep-bar: #0b0d11;
+  --nm-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --nm-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html.light {
+  color-scheme: light;
+  --nm-bg-canvas: #f3f5f8;
+  --nm-bg-surface: #ffffff;
+  --nm-bg-elevated: #f8fafc;
+  --nm-bg-hover: #eef2f7;
+  --nm-bg-active: #e2e8f0;
+  --nm-fg: #0f172a;
+  --nm-fg-muted: #475569;
+  --nm-fg-subtle: #64748b;
+  --nm-border: #d5dce6;
+  --nm-border-strong: #94a3b8;
+  --nm-accent: #1d5fd6;
+  --nm-accent-fg: #ffffff;
+  --nm-accent-soft: rgba(29, 95, 214, 0.12);
+  --nm-insight: #6d28d9;
+  --nm-insight-soft: rgba(109, 40, 217, 0.12);
+  --nm-success: #15803d;
+  --nm-success-soft: rgba(21, 128, 61, 0.12);
+  --nm-warning: #b45309;
+  --nm-warning-soft: rgba(180, 83, 9, 0.12);
+  --nm-danger: #b91c1c;
+  --nm-danger-soft: rgba(185, 28, 28, 0.12);
+  --nm-rejected-bg: rgba(100, 116, 139, 0.12);
+  --nm-rejected-border: #64748b;
+  --nm-focus-ring: #1d5fd6;
+  --nm-sweep-bar: #0f172a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--nm-bg-canvas);
+  color: var(--nm-fg);
+  font-family: var(--nm-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono-code {
+  font-family: var(--nm-font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--nm-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Signature redaction sweep animation */
+@keyframes nm-redaction-sweep {
+  0% {
+    background-size: 100% 100%;
+    color: transparent;
+  }
+  45% {
+    background-size: 100% 100%;
+    color: transparent;
+  }
+  100% {
+    background-size: 0% 100%;
+    color: inherit;
+  }
+}
+
+.nm-redacted-token {
+  position: relative;
+  display: inline;
+  border-radius: 2px;
+  padding: 0 2px;
+  background-image: linear-gradient(var(--nm-sweep-bar), var(--nm-sweep-bar));
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: 0% 100%;
+}
+
+.nm-redacted-token.nm-sweep-active {
+  animation: nm-redaction-sweep 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .nm-redacted-token.nm-sweep-active {
+    animation: none !important;
+    background-size: 0% 100%;
+    color: inherit;
+  }
+}
