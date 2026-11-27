@@ -119,6 +119,7 @@ body,
 
 .nm-hero-surface {
   position: relative;
+  overflow: hidden;
   background:
     radial-gradient(600px circle at 0% 0%, var(--nm-accent-soft), transparent 60%),
     radial-gradient(500px circle at 100% 100%, var(--nm-insight-soft), transparent 60%),
@@ -126,6 +127,21 @@ body,
   border: 1px solid var(--nm-border-strong);
   border-radius: 0.875rem;
   box-shadow: var(--nm-shadow-card);
+}
+
+.nm-hero-surface::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at 30% 30%, var(--nm-accent-glow), transparent 45%);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: nm-aurora-drift 9s ease-in-out infinite alternate;
+}
+
+.nm-hero-surface > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* Subtle custom scrollbars */
@@ -190,14 +206,108 @@ body,
 }
 
 @keyframes nm-token-pop {
-  from {
-    opacity: 0.35;
-    transform: translateY(2px) scale(0.985);
+  0% {
+    opacity: 0.15;
+    transform: translateY(4px) scale(0.96);
+    filter: blur(2px);
   }
-  to {
+  100% {
     opacity: 1;
     transform: translateY(0) scale(1);
+    filter: blur(0);
   }
+}
+
+@keyframes nm-aurora-drift {
+  0% {
+    transform: translate(-8%, -6%) scale(1);
+  }
+  100% {
+    transform: translate(18%, 12%) scale(1.18);
+  }
+}
+
+@keyframes nm-laser-scan {
+  0% {
+    top: -4%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 104%;
+    opacity: 0;
+  }
+}
+
+@keyframes nm-shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  45%,
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes nm-float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes nm-ring-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--nm-accent-glow);
+  }
+  50% {
+    box-shadow: 0 0 24px 4px var(--nm-accent-glow);
+  }
+}
+
+.nm-laser-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--nm-accent), transparent);
+  box-shadow: 0 0 14px 2px var(--nm-accent-glow);
+  pointer-events: none;
+  z-index: 10;
+  animation: nm-laser-scan 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.nm-shimmer-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.nm-shimmer-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  pointer-events: none;
+  animation: nm-shimmer-sweep 3.4s ease-in-out infinite;
+}
+
+.nm-float-slow {
+  animation: nm-float-slow 5.5s ease-in-out infinite;
+}
+
+.nm-ring-pulse {
+  animation: nm-ring-pulse 3s ease-in-out infinite;
 }
 
 .nm-fade-up {

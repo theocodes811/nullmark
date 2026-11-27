@@ -115,7 +115,7 @@ export function DashboardView() {
 
           {/* Right column: Privacy Posture Gauge + Primary CTAs */}
           <div className="flex flex-col items-start lg:items-end gap-4 shrink-0">
-            <div className="flex items-center gap-3.5 px-4 py-3 rounded-xl border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)]/70">
+            <div className="nm-ring-pulse flex items-center gap-3.5 px-4 py-3 rounded-xl border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)]/70">
               <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
                 <svg width="60" height="60" viewBox="0 0 60 60" className="-rotate-90" aria-hidden="true">
                   <circle
@@ -160,7 +160,7 @@ export function DashboardView() {
               <button
                 type="button"
                 onClick={loadSampleText}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--nm-accent)] hover:brightness-110 text-[var(--nm-accent-fg)] text-xs font-semibold shadow-md shadow-[var(--nm-accent-glow)] cursor-pointer transition-all"
+                className="nm-shimmer-btn nm-btn-press inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--nm-accent)] hover:brightness-110 text-[var(--nm-accent-fg)] text-xs font-semibold shadow-md shadow-[var(--nm-accent-glow)] cursor-pointer"
               >
                 <Sparkles size={14} aria-hidden="true" />
                 LOAD SAMPLE DATA

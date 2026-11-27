@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -61,7 +61,17 @@ export function LandingPage() {
   } = useNullmarkStore();
 
   const [previewMode, setPreviewMode] = useState<PreviewMode>('PSEUDONYM');
+  const [autoCycle, setAutoCycle] = useState(true);
   const preview = PREVIEW_OUTPUTS[previewMode];
+
+  useEffect(() => {
+    if (!autoCycle) return;
+    const order: PreviewMode[] = ['PSEUDONYM', 'PARTIAL', 'FULL', 'SYNTHETIC'];
+    const id = window.setInterval(() => {
+      setPreviewMode((curr) => order[(order.indexOf(curr) + 1) % order.length]!);
+    }, 2600);
+    return () => window.clearInterval(id);
+  }, [autoCycle]);
 
   return (
     <div className="min-h-screen w-full bg-[var(--nm-bg-canvas)] text-[var(--nm-fg)] flex flex-col overflow-x-hidden">
@@ -141,7 +151,7 @@ export function LandingPage() {
                   <button
                     type="button"
                     onClick={loadSampleText}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[var(--nm-accent)] hover:brightness-110 text-[var(--nm-accent-fg)] text-xs font-semibold shadow-md shadow-[var(--nm-accent-glow)] cursor-pointer transition-all"
+                    className="nm-shimmer-btn nm-btn-press inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[var(--nm-accent)] hover:brightness-110 text-[var(--nm-accent-fg)] text-xs font-semibold shadow-md shadow-[var(--nm-accent-glow)] cursor-pointer"
                   >
                     <Sparkles size={14} aria-hidden="true" />
                     LOAD SAMPLE DATA
@@ -183,10 +193,12 @@ export function LandingPage() {
               </div>
 
               {/* Interactive Live Redaction Specimen Card */}
-              <div className="lg:col-span-5">
-                <div className="nm-card overflow-hidden">
+              <div className="lg:col-span-5 nm-float-slow">
+                <div className="nm-card nm-ring-pulse relative overflow-hidden">
+                  <div className="nm-laser-line" aria-hidden="true" />
                   <div className="px-4 py-3 border-b border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono-code uppercase tracking-[0.12em] text-[var(--nm-fg-muted)]">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono-code uppercase tracking-[0.12em] text-[var(--nm-fg-muted)]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--nm-accent)] animate-ping" aria-hidden="true" />
                       Live Specimen
                     </span>
                     <div className="inline-flex rounded-md border border-[var(--nm-border)] bg-[var(--nm-bg-canvas)] p-0.5">
@@ -201,7 +213,10 @@ export function LandingPage() {
                         <button
                           key={m.id}
                           type="button"
-                          onClick={() => setPreviewMode(m.id)}
+                          onClick={() => {
+                            setAutoCycle(false);
+                            setPreviewMode(m.id);
+                          }}
                           className={`px-2 py-0.5 rounded text-[10px] font-medium cursor-pointer transition-colors ${
                             previewMode === m.id
                               ? 'bg-[var(--nm-accent)] text-[var(--nm-accent-fg)]'
