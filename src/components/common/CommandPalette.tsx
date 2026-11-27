@@ -284,7 +284,11 @@ export function CommandPalette({
           </kbd>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-1.5 space-y-0.5">
+        <div
+          role="listbox"
+          aria-label="Available commands"
+          className="max-h-80 overflow-y-auto p-1.5 space-y-0.5"
+        >
           {filtered.length === 0 ? (
             <div className="py-8 text-center text-xs text-[var(--nm-fg-muted)]">
               No matching commands.
@@ -297,6 +301,8 @@ export function CommandPalette({
                 <button
                   key={item.id}
                   type="button"
+                  role="option"
+                  aria-selected={selected}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={item.run}
                   className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-left text-xs cursor-pointer transition-colors ${

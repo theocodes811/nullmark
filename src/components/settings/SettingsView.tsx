@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import { ALL_ENTITY_TYPES, type EntityType } from '../../engine/entityTypes';
 import type { RedactionMode } from '../../redaction';
@@ -16,7 +17,19 @@ export function SettingsView() {
     updatePreferences,
     resetSession,
     clearAuditLog,
-  } = useNullmarkStore();
+  } = useNullmarkStore(
+    useShallow((s) => ({
+      theme: s.theme,
+      defaultMode: s.defaultMode,
+      enabledCategories: s.enabledCategories,
+      redactUnvalidated: s.redactUnvalidated,
+      maxFileSizeMb: s.maxFileSizeMb,
+      customLabels: s.customLabels,
+      updatePreferences: s.updatePreferences,
+      resetSession: s.resetSession,
+      clearAuditLog: s.clearAuditLog,
+    })),
+  );
 
   const [confirmReset, setConfirmReset] = useState(false);
 

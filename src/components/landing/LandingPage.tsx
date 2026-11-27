@@ -85,12 +85,18 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen w-full bg-[var(--nm-bg-canvas)] text-[var(--nm-fg)] flex flex-col overflow-x-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-1.5 focus:rounded-lg focus:bg-[var(--nm-accent)] focus:text-[var(--nm-accent-fg)] focus:text-xs focus:font-semibold"
+      >
+        Skip to main content
+      </a>
       {/* Top Luxury Navigation Bar */}
       <header className="sticky top-0 z-30 border-b border-[var(--nm-border)] bg-[var(--nm-bg-surface)]/85 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <NullmarkLogo />
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-[var(--nm-fg-muted)]">
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 text-xs font-medium text-[var(--nm-fg-muted)]">
             <a href="#capabilities" className="hover:text-[var(--nm-fg)] transition-colors">
               Capabilities
             </a>
@@ -136,7 +142,7 @@ export function LandingPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {/* Hero Section */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-12 nm-fade-up">
           <div className="nm-hero-surface p-6 sm:p-10 lg:p-12">
@@ -211,7 +217,11 @@ export function LandingPage() {
                       <span className="w-1.5 h-1.5 rounded-full bg-[var(--nm-accent)] animate-ping" aria-hidden="true" />
                       Live Specimen
                     </span>
-                    <div className="inline-flex rounded-md border border-[var(--nm-border)] bg-[var(--nm-bg-canvas)] p-0.5">
+                    <div
+                      role="radiogroup"
+                      aria-label="Live specimen redaction mode"
+                      className="inline-flex rounded-md border border-[var(--nm-border)] bg-[var(--nm-bg-canvas)] p-0.5"
+                    >
                       {(
                         [
                           { id: 'PSEUDONYM', label: 'Pseudo' },
@@ -223,6 +233,8 @@ export function LandingPage() {
                         <button
                           key={m.id}
                           type="button"
+                          role="radio"
+                          aria-checked={previewMode === m.id}
                           onClick={() => {
                             setAutoCycle(false);
                             setPreviewMode(m.id);

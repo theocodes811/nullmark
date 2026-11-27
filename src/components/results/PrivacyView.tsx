@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   Activity,
   Database,
@@ -16,7 +17,13 @@ interface ResourceSummary {
 }
 
 export function PrivacyView() {
-  const { cspViolationCount, mappingEntries, auditEntries } = useNullmarkStore();
+  const { cspViolationCount, mappingEntries, auditEntries } = useNullmarkStore(
+    useShallow((s) => ({
+      cspViolationCount: s.cspViolationCount,
+      mappingEntries: s.mappingEntries,
+      auditEntries: s.auditEntries,
+    })),
+  );
   const [refreshTick, setRefreshTick] = useState(0);
 
   const { resources, storageKeys, cspContent } = useMemo(() => {

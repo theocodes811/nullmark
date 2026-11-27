@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { CheckCircle2, Download, ShieldCheck, Trash2, XCircle } from 'lucide-react';
 import {
   exportAuditJson,
@@ -26,7 +27,13 @@ const ACTION_OPTIONS: readonly (AuditAction | 'ALL')[] = [
 ];
 
 export function AuditView() {
-  const { auditEntries, clearAuditLog, showToast } = useNullmarkStore();
+  const { auditEntries, clearAuditLog, showToast } = useNullmarkStore(
+    useShallow((s) => ({
+      auditEntries: s.auditEntries,
+      clearAuditLog: s.clearAuditLog,
+      showToast: s.showToast,
+    })),
+  );
   const [actionFilter, setActionFilter] = useState<AuditAction | 'ALL'>('ALL');
   const [verification, setVerification] = useState<AuditVerificationResult | null>(null);
 

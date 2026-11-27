@@ -148,6 +148,12 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
 
   return (
     <div className="h-screen w-full flex flex-col bg-[var(--nm-bg-canvas)] text-[var(--nm-fg)] overflow-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-1.5 focus:rounded-lg focus:bg-[var(--nm-accent)] focus:text-[var(--nm-accent-fg)] focus:text-xs focus:font-semibold"
+      >
+        Skip to main content
+      </a>
       {/* Slim Command Bar */}
       <header className="h-12 shrink-0 border-b border-[var(--nm-border)] bg-[var(--nm-bg-surface)]/90 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between gap-2 z-20">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -364,7 +370,7 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
         )}
 
         {/* Primary Document / Feature Workspace */}
-        <main className="flex-1 min-w-0 min-h-0 overflow-auto p-3 sm:p-4 pb-16 md:pb-4">
+        <main id="main-content" className="flex-1 min-w-0 min-h-0 overflow-auto p-3 sm:p-4 pb-16 md:pb-4">
           {children}
         </main>
 
