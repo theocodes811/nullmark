@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   BarChart3,
+  Command,
   FileSearch,
   History,
   LayoutDashboard,
@@ -20,6 +21,7 @@ import {
   useNullmarkStore,
   type WorkspaceView,
 } from '../../store/useNullmarkStore';
+import { CommandPalette } from './CommandPalette';
 import { NullmarkLogo } from './NullmarkLogo';
 
 interface NavItem {
@@ -70,11 +72,17 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
   } = useNullmarkStore();
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
 
-  // Global keyboard shortcuts (Ctrl/Cmd+Enter scan, Ctrl/Cmd+Shift+C copy, Esc clear selection/drawer)
+  // Global keyboard shortcuts (Ctrl/Cmd+K palette, Ctrl/Cmd+Enter scan, Ctrl/Cmd+Shift+C copy, Esc clear)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
+        return;
+      }
       if (mod && e.key === 'Enter') {
         e.preventDefault();
         triggerScan();
@@ -89,6 +97,7 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
         selectEntity(null);
         selectRejected(null);
         setMobileNavOpen(false);
+        setCommandOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -144,6 +153,16 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            title="Open Command Palette (Ctrl/Cmd+K)"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[11px] font-mono-code text-[var(--nm-fg-muted)] hover:text-[var(--nm-fg)] cursor-pointer transition-colors"
+          >
+            <Command size={11} aria-hidden="true" />
+            <span>K</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setView('privacy')}
@@ -379,6 +398,13 @@ export function AppShell({ children, inspector, onCopySanitized }: AppShellProps
             <X size={12} />
           </button>
         </div>
+      )}
+      {/* Command Palette (Cmd/Ctrl+K) */}
+      {commandOpen && (
+        <CommandPalette
+          onClose={() => setCommandOpen(false)}
+          onCopySanitized={onCopySanitized}
+        />
       )}
     </div>
   );

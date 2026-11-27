@@ -16,15 +16,38 @@ import {
 } from '../../utils/entityMetadata';
 import { EntityBadge } from '../common/EntityBadge';
 
+function computeLuhnBreakdown(rawSlice: string): {
+  digits: Array<{ digit: number; doubled: boolean; value: number }>;
+  sum: number;
+  valid: boolean;
+} | null {
+  const digitsOnly = rawSlice.replace(/\D/g, '');
+  if (digitsOnly.length < 12 || digitsOnly.length > 19) return null;
+  const arr = [...digitsOnly].map(Number);
+  const digits: Array<{ digit: number; doubled: boolean; value: number }> = [];
+  let sum = 0;
+  for (let i = 0; i < arr.length; i += 1) {
+    const posFromRight = arr.length - 1 - i;
+    const doubled = posFromRight % 2 === 1;
+    const raw = arr[i]!;
+    const v = doubled ? (raw * 2 > 9 ? raw * 2 - 9 : raw * 2) : raw;
+    sum += v;
+    digits.push({ digit: raw, doubled, value: v });
+  }
+  return { digits, sum, valid: sum % 10 === 0 };
+}
+
 export function InspectorRail() {
   const {
     documentFormat,
+    inputText,
     detection,
     csvScan,
     scanStatus,
     scanProgress,
     selectedEntityId,
     selectedRejectedId,
+    selectRejected,
     mappingEntries,
     revealedPlaceholders,
     revealPlaceholder,
@@ -157,6 +180,39 @@ export function InspectorRail() {
                     </div>
                   )}
                 </div>
+                {selectedEntity.type === 'CREDIT_CARD' &&
+                  documentFormat === 'text' &&
+                  (() => {
+                    const luhn = computeLuhnBreakdown(
+                      inputText.slice(selectedEntity.start, selectedEntity.end),
+                    );
+                    if (!luhn) return null;
+                    return (
+                      <div className="pt-2 border-t border-[var(--nm-border)] space-y-1.5">
+                        <div className="flex items-center justify-between text-[10px] font-mono-code">
+                          <span className="text-[var(--nm-fg-muted)]">LUHN MOD-10 PROOF</span>
+                          <span className="text-[var(--nm-success)]">
+                            Σ = {luhn.sum} (mod 10 = {luhn.sum % 10})
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-0.5 font-mono-code text-[10px]">
+                          {luhn.digits.map((d, i) => (
+                            <span
+                              key={i}
+                              title={d.doubled ? `×2 → ${d.value}` : `×1 → ${d.value}`}
+                              className={`px-1 py-0.5 rounded border ${
+                                d.doubled
+                                  ? 'border-[var(--nm-accent)]/40 bg-[var(--nm-accent-soft)] text-[var(--nm-accent)]'
+                                  : 'border-[var(--nm-border)] bg-[var(--nm-bg-surface)] text-[var(--nm-fg-muted)]'
+                              }`}
+                            >
+                              {d.value}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 <p className="text-[10px] text-[var(--nm-fg-subtle)] pt-1 border-t border-[var(--nm-border)]">
                   Checksum/structure validation confirms mathematical syntax only, not whether an
                   identifier was officially issued.
@@ -184,6 +240,39 @@ export function InspectorRail() {
                     {REJECTION_REASON_LABEL[selectedRejected.reason]}
                   </div>
                 </div>
+                {selectedRejected.reason === 'LUHN_FAILED' &&
+                  documentFormat === 'text' &&
+                  (() => {
+                    const luhn = computeLuhnBreakdown(
+                      inputText.slice(selectedRejected.start, selectedRejected.end),
+                    );
+                    if (!luhn) return null;
+                    return (
+                      <div className="pt-2 border-t border-[var(--nm-border)] space-y-1.5">
+                        <div className="flex items-center justify-between text-[10px] font-mono-code">
+                          <span className="text-[var(--nm-fg-muted)]">LUHN MOD-10 PROOF</span>
+                          <span className="text-[var(--nm-warning)]">
+                            Σ = {luhn.sum} (mod 10 = {luhn.sum % 10} ≠ 0)
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-0.5 font-mono-code text-[10px]">
+                          {luhn.digits.map((d, i) => (
+                            <span
+                              key={i}
+                              title={d.doubled ? `×2 → ${d.value}` : `×1 → ${d.value}`}
+                              className={`px-1 py-0.5 rounded border ${
+                                d.doubled
+                                  ? 'border-[var(--nm-warning)]/40 bg-[var(--nm-warning-soft)] text-[var(--nm-warning)]'
+                                  : 'border-[var(--nm-border)] bg-[var(--nm-bg-surface)] text-[var(--nm-fg-muted)]'
+                              }`}
+                            >
+                              {d.value}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
               </div>
             ) : (
               <div className="border border-dashed border-[var(--nm-border)] rounded p-3 text-[11px] text-[var(--nm-fg-muted)]">
@@ -205,16 +294,23 @@ export function InspectorRail() {
               ) : (
                 <ul className="space-y-1 max-h-60 overflow-auto">
                   {rejected.slice(0, 40).map((rej) => (
-                    <li
-                      key={rej.id}
-                      className="flex items-center justify-between gap-2 px-2 py-1.5 rounded border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] text-[11px]"
-                    >
-                      <span className="truncate font-mono-code text-[var(--nm-fg-muted)]">
-                        {ENTITY_UI_META[rej.type].shortTag} · {rej.reason}
-                      </span>
-                      <span className="text-[10px] text-[var(--nm-fg-subtle)] shrink-0">
-                        [{rej.start}..{rej.end}]
-                      </span>
+                    <li key={rej.id}>
+                      <button
+                        type="button"
+                        onClick={() => selectRejected(rej.id)}
+                        className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded border text-[11px] cursor-pointer transition-colors ${
+                          selectedRejectedId === rej.id
+                            ? 'border-[var(--nm-warning)] bg-[var(--nm-warning-soft)]'
+                            : 'border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)]'
+                        }`}
+                      >
+                        <span className="truncate font-mono-code text-[var(--nm-fg-muted)]">
+                          {ENTITY_UI_META[rej.type].shortTag} · {rej.reason}
+                        </span>
+                        <span className="text-[10px] text-[var(--nm-fg-subtle)] shrink-0">
+                          [{rej.start}..{rej.end}]
+                        </span>
+                      </button>
                     </li>
                   ))}
                 </ul>
