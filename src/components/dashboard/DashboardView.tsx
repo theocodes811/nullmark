@@ -21,13 +21,13 @@ import { useNullmarkStore } from '../../store/useNullmarkStore';
 import { computeAnalyticsSummary } from '../../utils/analyticsSelectors';
 
 const DETECTOR_CAPABILITIES = [
-  { label: 'Email Addresses', badge: 'RFC + Domain', icon: Mail, color: 'text-blue-400 bg-blue-500/10 border-blue-500/20' },
-  { label: 'Phone Numbers', badge: 'E.164 / Local', icon: Phone, color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
-  { label: 'IPv4 & IPv6', badge: 'Octet + Version Filter', icon: Globe, color: 'text-violet-400 bg-violet-500/10 border-violet-500/20' },
-  { label: 'Payment Cards', badge: 'Luhn Checksum', icon: CreditCard, color: 'text-rose-400 bg-rose-500/10 border-rose-500/20' },
-  { label: 'Indian PAN', badge: 'PAN Structure', icon: FileText, color: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
-  { label: 'Aadhaar IDs', badge: 'Verhoeff Checksum', icon: Fingerprint, color: 'text-orange-400 bg-orange-500/10 border-orange-500/20' },
-  { label: 'API Keys & Secrets', badge: 'Prefix + Entropy', icon: KeyRound, color: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20' },
+  { label: 'Email Addresses', badge: 'RFC + Domain', icon: Mail, color: 'text-[var(--nm-accent)] bg-[var(--nm-accent-soft)] border-[var(--nm-accent)]/25' },
+  { label: 'Phone Numbers', badge: 'E.164 / Local', icon: Phone, color: 'text-[var(--nm-success)] bg-[var(--nm-success-soft)] border-[var(--nm-success)]/25' },
+  { label: 'IPv4 & IPv6', badge: 'Octet + Version Filter', icon: Globe, color: 'text-[var(--nm-insight)] bg-[var(--nm-insight-soft)] border-[var(--nm-insight)]/25' },
+  { label: 'Payment Cards', badge: 'Luhn Checksum', icon: CreditCard, color: 'text-[var(--nm-danger)] bg-[var(--nm-danger-soft)] border-[var(--nm-danger)]/25' },
+  { label: 'Indian PAN', badge: 'PAN Structure', icon: FileText, color: 'text-[var(--nm-warning)] bg-[var(--nm-warning-soft)] border-[var(--nm-warning)]/25' },
+  { label: 'Aadhaar IDs', badge: 'Verhoeff Checksum', icon: Fingerprint, color: 'text-[var(--nm-accent)] bg-[var(--nm-accent-soft)] border-[var(--nm-accent)]/25' },
+  { label: 'API Keys & Secrets', badge: 'Prefix + Entropy', icon: KeyRound, color: 'text-[var(--nm-success)] bg-[var(--nm-success-soft)] border-[var(--nm-success)]/25' },
 ] as const;
 
 export function DashboardView() {
@@ -35,6 +35,7 @@ export function DashboardView() {
   const {
     setView,
     loadSampleText,
+    loadPresetText,
     loadSampleCsv,
     importFileBuffer,
     documentFormat,
@@ -54,6 +55,13 @@ export function DashboardView() {
     enabledCategories,
     redactUnvalidated,
   );
+  const posturePct =
+    summary.totalEntities > 0
+      ? Math.round((summary.redactionsPerformed / summary.totalEntities) * 100)
+      : 100;
+  const ringRadius = 26;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - posturePct / 100);
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -64,43 +72,108 @@ export function DashboardView() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-6">
+    <div className="max-w-5xl mx-auto space-y-6 pb-8">
       {/* Operational launchpad header */}
-      <section className="nm-hero-surface p-6 sm:p-7">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div className="space-y-2.5">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-[var(--nm-success)]/30 bg-[var(--nm-success-soft)] text-[11px] font-mono-code font-medium text-[var(--nm-success)]">
+      <section className="nm-hero-surface p-6 sm:p-8">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--nm-success)]/30 bg-[var(--nm-success-soft)] text-[10px] font-mono-code uppercase tracking-[0.14em] text-[var(--nm-success)]">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--nm-success)] animate-pulse" aria-hidden="true" />
-              <ShieldCheck size={13} aria-hidden="true" />
+              <ShieldCheck size={12} aria-hidden="true" />
               <span>CLIENT-SIDE SANITIZATION WORKSPACE</span>
             </div>
-            <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-[var(--nm-fg)] leading-tight">
+            <h1 className="font-display text-3xl sm:text-[40px] font-normal text-[var(--nm-fg)] leading-[1.08]">
               Your sensitive data. Your browser. Your control.
             </h1>
             <p className="text-xs sm:text-[13px] text-[var(--nm-fg-muted)] max-w-2xl leading-relaxed">
               Detect, checksum-validate, and sanitize emails, phone numbers, IPv4/IPv6 addresses,
-              PANs, Aadhaar IDs, and payment cards across support tickets, server logs, and CSV
-              tables — with zero network transmission.
+              PANs, Aadhaar IDs, and payment cards across support tickets, server logs, clinical
+              notes, resumes, and CSV tables — with zero network transmission.
             </p>
+
+            {/* Quick scenario presets matching real-world PII workflows */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-[10px] font-mono-code uppercase tracking-[0.12em] text-[var(--nm-fg-subtle)]">
+                Quick Presets:
+              </span>
+              <button
+                type="button"
+                onClick={() => loadPresetText('clinical')}
+                className="px-2.5 py-1 rounded-full border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)]/80 hover:border-[var(--nm-accent)]/60 hover:text-[var(--nm-accent)] text-[11px] font-medium text-[var(--nm-fg-muted)] cursor-pointer transition-colors"
+              >
+                Clinical Note
+              </button>
+              <button
+                type="button"
+                onClick={() => loadPresetText('resume')}
+                className="px-2.5 py-1 rounded-full border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)]/80 hover:border-[var(--nm-accent)]/60 hover:text-[var(--nm-accent)] text-[11px] font-medium text-[var(--nm-fg-muted)] cursor-pointer transition-colors"
+              >
+                Candidate Resume
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={loadSampleText}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--nm-accent)] hover:brightness-110 text-[var(--nm-accent-fg)] text-xs font-semibold shadow-md shadow-[var(--nm-accent-glow)] cursor-pointer transition-all"
-            >
-              <Sparkles size={14} aria-hidden="true" />
-              LOAD SAMPLE DATA
-            </button>
-            <button
-              type="button"
-              onClick={loadSampleCsv}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg)] text-xs font-semibold cursor-pointer transition-colors"
-            >
-              <FileSpreadsheet size={14} aria-hidden="true" />
-              LOAD SAMPLE CSV
-            </button>
+          {/* Right column: Privacy Posture Gauge + Primary CTAs */}
+          <div className="flex flex-col items-start lg:items-end gap-4 shrink-0">
+            <div className="flex items-center gap-3.5 px-4 py-3 rounded-xl border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)]/70">
+              <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
+                <svg width="60" height="60" viewBox="0 0 60 60" className="-rotate-90" aria-hidden="true">
+                  <circle
+                    cx="30"
+                    cy="30"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="var(--nm-border-strong)"
+                    strokeWidth="3.5"
+                  />
+                  <circle
+                    cx="30"
+                    cy="30"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="var(--nm-accent)"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    className="transition-all duration-500"
+                  />
+                </svg>
+                <span className="absolute text-[11px] font-mono-code font-semibold tabular-nums text-[var(--nm-fg)]">
+                  {posturePct}%
+                </span>
+              </div>
+              <div className="text-left">
+                <div className="text-[10px] font-mono-code uppercase tracking-[0.12em] text-[var(--nm-accent)]">
+                  Privacy Posture
+                </div>
+                <div className="text-xs font-semibold text-[var(--nm-fg)] mt-0.5">
+                  0 B Network Egress
+                </div>
+                <div className="text-[11px] text-[var(--nm-fg-subtle)]">
+                  CSP <code className="font-mono-code">connect-src &apos;none&apos;</code>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={loadSampleText}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--nm-accent)] hover:brightness-110 text-[var(--nm-accent-fg)] text-xs font-semibold shadow-md shadow-[var(--nm-accent-glow)] cursor-pointer transition-all"
+              >
+                <Sparkles size={14} aria-hidden="true" />
+                LOAD SAMPLE DATA
+              </button>
+              <button
+                type="button"
+                onClick={loadSampleCsv}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg)] text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <FileSpreadsheet size={14} aria-hidden="true" />
+                LOAD SAMPLE CSV
+              </button>
+            </div>
           </div>
         </div>
       </section>

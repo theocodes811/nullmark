@@ -117,3 +117,21 @@ export const SAMPLE_CSV = [
   `EMP-115,Nikhil Gupta,nikhil.g@example.com,+91 96543 21098,GGGPC4680K,Security,"Audit IP 203.0.113.19, order ${BAD_TRACKING_2_FMT}"`,
   `EMP-116,Shreya Kapoor,shreya.k@example.com,9822098220,HHHPL5791L,People Ops,"Offer letter sent to shreya.k@example.com"`,
 ].join('\n');
+
+export const SAMPLE_CLINICAL_NOTE = [
+  '=== CLINICAL INTAKE NOTE #CLN-2026-409 ===',
+  'Patient: Meera Iyer | Contact: +91-98112-23344 | Email: meera.iyer@example.com',
+  'Identity Verification: Aadhaar ' + AADHAAR_VALID_FMT + ' | Insurance PAN: BXYPC5678K',
+  'Co-pay Settlement: Visa ' + VISA_SPACED + ' (Ref Claim ID ' + BAD_ORDER_1_FMT + ' - non-card)',
+  'Telehealth Session IP: 198.51.100.42 | EHR Portal Node: 10.24.8.15',
+  'Follow-up: Notify caregiver at caregiver.iyer@example.org or +1 415 555 2671.',
+].join('\n');
+
+export const SAMPLE_RESUME = [
+  '=== CANDIDATE DOSSIER · SENIOR SYSTEMS ENGINEER ===',
+  'Name: Aarav Nair | Email: aarav.nair@example.com | Phone: +91-98765-43210',
+  'Alt Contact: aarav.nair+work@ops.example.org | US Mobile: +1 650 555 0199',
+  'Tax / KYC: PAN ABCPD1234F | Aadhaar ' + AADHAAR_VALID_FMT,
+  'Corporate Travel Card: ' + MC_HYPHEN + ' | GitHub Runner IP: 203.0.113.19',
+  'Portfolio Reference ID: ' + BAD_TRACKING_2_FMT + ' (Luhn-invalid, preserved as non-PII).',
+].join('\n');

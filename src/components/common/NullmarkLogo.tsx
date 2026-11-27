@@ -37,11 +37,11 @@ export function NullmarkLogo({ compact = false }: NullmarkLogoProps) {
       </svg>
       {!compact && (
         <div className="flex flex-col leading-none">
-          <span className="text-[14px] font-semibold tracking-tight text-[var(--nm-fg)]">
+          <span className="font-display text-[20px] tracking-tight text-[var(--nm-fg)] leading-none">
             Nullmark
           </span>
-          <span className="text-[10px] font-mono-code text-[var(--nm-fg-subtle)] mt-0.5">
-            v1.0 local
+          <span className="text-[9px] font-mono-code uppercase tracking-[0.16em] text-[var(--nm-accent)] mt-1">
+            Private Edition
           </span>
         </div>
       )}

@@ -19,7 +19,9 @@ import { scanWorkerClient } from '../hooks/useScanWorker';
 import {
   parseFileBuffer,
   redactCsvDocument,
+  SAMPLE_CLINICAL_NOTE,
   SAMPLE_CSV,
+  SAMPLE_RESUME,
   SAMPLE_TEXT,
   type CsvRedactionResult,
   type CsvScanResult,
@@ -133,6 +135,7 @@ interface NullmarkState {
 
   triggerScan: () => void;
   loadSampleText: () => void;
+  loadPresetText: (preset: 'clinical' | 'resume') => void;
   loadSampleCsv: () => void;
   importFileBuffer: (fileName: string, buffer: ArrayBuffer) => void;
 
@@ -650,6 +653,36 @@ export const useNullmarkStore = create<NullmarkState>((set, get) => {
         status: 'ok',
         fileMeta: { extension: '.txt', sizeBytes: new Blob([SAMPLE_TEXT]).size },
         note: 'Loaded synthetic sample text fixture',
+      });
+      get().triggerScan();
+    },
+
+    loadPresetText: (preset) => {
+      const text = preset === 'clinical' ? SAMPLE_CLINICAL_NOTE : SAMPLE_RESUME;
+      const note =
+        preset === 'clinical'
+          ? 'Loaded clinical intake note preset'
+          : 'Loaded candidate resume preset';
+      const s = get();
+      pseudonymSession.clear();
+      const past = s.inputText || s.rawCsvText
+        ? [...s.historyPast.slice(-29), makeHistorySnapshot(s)]
+        : s.historyPast;
+      set({
+        activeView: 'sanitizer',
+        documentFormat: 'text',
+        inputText: text,
+        rawCsvText: '',
+        fileMeta: null,
+        historyPast: past,
+        historyFuture: [],
+        revealedPlaceholders: {},
+      });
+      enqueueAudit(get, set, {
+        action: 'IMPORT',
+        status: 'ok',
+        fileMeta: { extension: '.txt', sizeBytes: new Blob([text]).size },
+        note,
       });
       get().triggerScan();
     },

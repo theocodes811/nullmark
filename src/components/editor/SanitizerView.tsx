@@ -225,91 +225,103 @@ export function SanitizerView({
       )}
 
       {/* Primary action & mode toolbar */}
-      <div className="nm-card p-3 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".txt,.csv,text/plain,text/csv"
-            onChange={handleFileChange}
-            className="hidden"
-            aria-label="Import local file"
-          />
+      <div className="nm-card p-2.5 flex flex-col gap-2 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".txt,.csv,text/plain,text/csv"
+              onChange={handleFileChange}
+              className="hidden"
+              aria-label="Import local file"
+            />
 
-          <button
-            type="button"
-            onClick={loadSampleText}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--nm-accent)] hover:brightness-110 text-[var(--nm-accent-fg)] text-xs font-semibold shadow-sm shadow-[var(--nm-accent-glow)] cursor-pointer transition-all"
-          >
-            <Sparkles size={13} aria-hidden="true" />
-            LOAD SAMPLE DATA
-          </button>
-
-          <button
-            type="button"
-            onClick={loadSampleCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs font-medium cursor-pointer transition-colors"
-          >
-            <FileSpreadsheet size={13} aria-hidden="true" />
-            LOAD SAMPLE CSV
-          </button>
-
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs cursor-pointer transition-colors"
-          >
-            <Upload size={13} aria-hidden="true" />
-            Upload
-          </button>
-
-          {documentFormat === 'text' && (
             <button
               type="button"
-              onClick={() =>
-                setEditorMode(editorMode === 'edit' && detection ? 'review' : 'edit')
-              }
-              disabled={editorMode === 'edit' && !detection}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs cursor-pointer transition-colors"
+              onClick={loadSampleText}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--nm-accent)] hover:brightness-110 text-[var(--nm-accent-fg)] text-xs font-semibold shadow-sm shadow-[var(--nm-accent-glow)] cursor-pointer transition-all"
             >
-              {editorMode === 'review' ? (
-                <>
-                  <Edit3 size={13} /> Edit source
-                </>
-              ) : (
-                <>
-                  <Eye size={13} /> Review diff
-                </>
-              )}
+              <Sparkles size={13} aria-hidden="true" />
+              LOAD SAMPLE DATA
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={loadSampleCsv}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs font-medium cursor-pointer transition-colors"
+            >
+              <FileSpreadsheet size={13} aria-hidden="true" />
+              LOAD SAMPLE CSV
+            </button>
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs cursor-pointer transition-colors"
+            >
+              <Upload size={13} aria-hidden="true" />
+              Upload
+            </button>
+
+            {documentFormat === 'text' && (
+              <button
+                type="button"
+                onClick={() =>
+                  setEditorMode(editorMode === 'edit' && detection ? 'review' : 'edit')
+                }
+                disabled={editorMode === 'edit' && !detection}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs cursor-pointer transition-colors"
+              >
+                {editorMode === 'review' ? (
+                  <>
+                    <Edit3 size={13} /> Edit source
+                  </>
+                ) : (
+                  <>
+                    <Eye size={13} /> Review diff
+                  </>
+                )}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={triggerScan}
+              disabled={
+                scanStatus === 'scanning' ||
+                (documentFormat === 'text' ? !inputText.trim() : false)
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--nm-accent)]/40 bg-[var(--nm-accent-soft)] hover:bg-[var(--nm-accent)]/20 text-[var(--nm-accent)] text-xs font-medium disabled:opacity-40 cursor-pointer transition-colors"
+            >
+              {detection || csvScan ? <RefreshCw size={13} /> : <Play size={13} />}
+              {detection || csvScan ? 'Re-scan' : 'Scan'}
+            </button>
+
+            <button
+              type="button"
+              onClick={clearDocument}
+              disabled={!inputText && !csvScan}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] hover:bg-[var(--nm-danger-soft)] hover:border-[var(--nm-danger)]/40 hover:text-[var(--nm-danger)] text-xs text-[var(--nm-fg-muted)] disabled:opacity-40 cursor-pointer transition-colors"
+            >
+              <Trash2 size={13} />
+              Clear
+            </button>
+          </div>
 
           <button
             type="button"
-            onClick={triggerScan}
-            disabled={
-              scanStatus === 'scanning' ||
-              (documentFormat === 'text' ? !inputText.trim() : false)
-            }
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--nm-accent)]/40 bg-[var(--nm-accent-soft)] hover:bg-[var(--nm-accent)]/20 text-[var(--nm-accent)] text-xs font-medium disabled:opacity-40 cursor-pointer transition-colors"
+            onClick={() => setEditorExpanded(!editorExpanded)}
+            aria-label={editorExpanded ? 'Exit expanded workspace' : 'Expand workspace'}
+            title={editorExpanded ? 'Exit expanded workspace' : 'Expand workspace'}
+            className="p-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg-muted)] hover:text-[var(--nm-fg)] cursor-pointer transition-colors"
           >
-            {detection || csvScan ? <RefreshCw size={13} /> : <Play size={13} />}
-            {detection || csvScan ? 'Re-scan' : 'Scan'}
-          </button>
-
-          <button
-            type="button"
-            onClick={clearDocument}
-            disabled={!inputText && !csvScan}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] hover:bg-[var(--nm-danger-soft)] hover:border-[var(--nm-danger)]/40 hover:text-[var(--nm-danger)] text-xs text-[var(--nm-fg-muted)] disabled:opacity-40 cursor-pointer transition-colors"
-          >
-            <Trash2 size={13} />
-            Clear
+            {editorExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
         </div>
 
-        {/* Right output controls: Mode selector, Re-identify, Copy, Download, Expand */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Second tier: Redaction Mode + AI Firewall + Re-identify + Export */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--nm-border)]">
           <div
             role="radiogroup"
             aria-label="Redaction mode"
@@ -333,54 +345,47 @@ export function SanitizerView({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setAiFirewallOpen(true)}
-            title="AI Prompt Firewall, Live Round-Trip Re-Hydrator, and Encrypted .nullmark Vault"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-insight)]/40 bg-[var(--nm-insight-soft)] hover:bg-[var(--nm-insight)]/20 text-[var(--nm-insight)] text-xs font-medium cursor-pointer transition-colors"
-          >
-            <Bot size={13} />
-            AI Firewall
-          </button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setAiFirewallOpen(true)}
+              title="AI Prompt Firewall, Live Round-Trip Re-Hydrator, and Encrypted .nullmark Vault"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-accent)]/40 bg-[var(--nm-accent-soft)] hover:bg-[var(--nm-accent)]/20 text-[var(--nm-accent)] text-xs font-medium cursor-pointer transition-colors"
+            >
+              <Bot size={13} />
+              AI Firewall
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setReidentifyOpen(true)}
-            title="Restore placeholders from in-memory session mapping"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs cursor-pointer transition-colors"
-          >
-            <KeyRound size={13} />
-            Re-identify
-          </button>
+            <button
+              type="button"
+              onClick={() => setReidentifyOpen(true)}
+              title="Restore placeholders from in-memory session mapping"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-xs cursor-pointer transition-colors"
+            >
+              <KeyRound size={13} />
+              Re-identify
+            </button>
 
-          <button
-            type="button"
-            onClick={onCopySanitized}
-            disabled={!hasSanitizedOutput}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs font-medium cursor-pointer transition-colors"
-          >
-            <Copy size={13} />
-            Copy sanitized
-          </button>
+            <button
+              type="button"
+              onClick={onCopySanitized}
+              disabled={!hasSanitizedOutput}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs font-medium cursor-pointer transition-colors"
+            >
+              <Copy size={13} />
+              Copy sanitized
+            </button>
 
-          <button
-            type="button"
-            onClick={handleDownload}
-            disabled={!hasSanitizedOutput}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs font-medium cursor-pointer transition-colors"
-          >
-            <Download size={13} />
-            Download {documentFormat === 'csv' ? 'CSV' : 'TXT'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setEditorExpanded(!editorExpanded)}
-            aria-label={editorExpanded ? 'Exit expanded workspace' : 'Expand workspace'}
-            className="p-1.5 rounded-lg border border-[var(--nm-border)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] text-[var(--nm-fg-muted)] hover:text-[var(--nm-fg)] cursor-pointer transition-colors"
-          >
-            {editorExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-          </button>
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={!hasSanitizedOutput}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--nm-border-strong)] bg-[var(--nm-bg-elevated)] hover:bg-[var(--nm-bg-hover)] disabled:opacity-40 text-xs font-medium cursor-pointer transition-colors"
+            >
+              <Download size={13} />
+              Download {documentFormat === 'csv' ? 'CSV' : 'TXT'}
+            </button>
+          </div>
         </div>
       </div>
 
